@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="da"><head><meta charset="utf-8">
+<title>Mit budget</title>
+<meta name="robots" content="noindex">
+<meta name="referrer" content="no-referrer">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; script-src 'self' 'unsafe-inline'; style-src 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src https://*.supabase.co; img-src data:; base-uri 'none'; form-action 'none'">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link href="https://fonts.googleapis.com/css2?family=Inter+Tight:wght@600&family=Inter:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#d5dbe0,#16191c);--card:light-dark(#fff,#22272b);--ink:light-dark(#0b0d0f,#f1f4f6);--dim:light-dark(#4b545c,#a9b3bb);--line:light-dark(#dfe4e8,#363d43);--red:light-dark(#c81a0e,#ff7568);--btn:light-dark(#0b0d0f,#f1f4f6);--btnink:light-dark(#fff,#0b0d0f);--read:light-dark(#0b0d0f,#050607)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,.num,.big{font-family:"Inter Tight",Inter,system-ui,sans-serif;font-weight:600;line-height:1.1;margin:0}
+h1{font-size:26px}h2{font-size:21px}p{margin:0}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;min-height:44px;border:0;background:none;border-radius:6px;padding:8px 14px}
+:focus-visible{outline:3px solid #2f7de1;outline-offset:2px}
+[hidden]{display:none!important}
+.pri{background:var(--btn);color:var(--btnink);font-weight:600}
+.sec{border:1px solid var(--dim)}
+.wrap{max-width:1240px;margin:auto;padding:0 max(16px,3vw)}
+header .wrap{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-block:18px 8px}
+nav{display:flex;gap:4px;overflow-x:auto;padding-block:4px 14px}
+nav a{flex:none;color:var(--ink);text-decoration:none;padding:10px 12px;border-radius:6px;min-height:44px}
+nav a[aria-current]{background:var(--card);font-weight:600}
+main{padding-bottom:96px!important}
+.grid{display:grid;gap:16px;grid-template-columns:minmax(0,1fr)}
+.card{background:var(--card);border-radius:8px;padding:20px}
+.read{background:var(--read);color:#fff;border-radius:8px;padding:20px;display:flex;flex-direction:column;gap:20px}
+.month{display:flex;align-items:center;justify-content:space-between;gap:8px}
+.month b{text-transform:capitalize}.month button{font-size:22px;line-height:1;width:44px;padding:0}
+.big{font-size:clamp(40px,8vw,68px);letter-spacing:-.02em;white-space:nowrap}
+.read .neg{color:#ff7568}.neg,.late{color:var(--red)}
+.bar{height:10px;background:color-mix(in srgb,currentColor 18%,transparent);border-radius:2px;margin-top:5px}
+.bar i{display:block;height:100%;background:currentColor;border-radius:2px}
+.row2{display:flex;justify-content:space-between;gap:12px}
+.read .note{color:#c3ccd3;font-size:15px}
+.head{display:flex;justify-content:space-between;align-items:center;gap:12px;margin-bottom:8px;flex-wrap:wrap}
+ul{list-style:none;margin:0;padding:0}
+li{display:flex;align-items:center;gap:6px;border-top:1px solid var(--line);min-height:60px}
+li:first-child{border-top:0}
+li .item{flex:1;display:flex;justify-content:space-between;align-items:center;gap:12px;text-align:left;padding:8px 6px}
+li .item:hover{background:color-mix(in srgb,var(--ink) 6%,transparent)}
+li small,.dim{color:var(--dim);font-size:14px}li small{display:block}li .n{flex:1;overflow-wrap:anywhere}li .amt{flex:none}
+.amt{white-space:nowrap;font-variant-numeric:tabular-nums;font-weight:600}
+small.late{color:var(--red);font-weight:600}
+.tick{flex:none;width:44px;height:44px;display:grid;place-items:center}
+.tick input{width:24px;height:24px;accent-color:var(--ink);margin:0}
+.done .n{text-decoration:line-through}
+.six{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:4px}
+.six button{display:grid;grid-template-rows:20px 96px auto;padding:8px 2px;text-align:center;font-size:13px;justify-items:center;gap:6px}
+.six button[aria-pressed=true]{background:color-mix(in srgb,var(--ink) 9%,transparent)}
+.six .col{width:min(38px,70%);display:flex;align-items:end;border-bottom:2px solid var(--dim)}
+.six .col i{width:100%;background:var(--ink);min-height:2px}.six .neg i{background:var(--red)}
+.six button span:last-child{white-space:nowrap;font-variant-numeric:tabular-nums}
+.stack>*+*{margin-top:14px}
+.starts{display:grid;gap:10px;margin-top:18px}
+.starts button{border:1px solid var(--dim);text-align:left;padding:14px 16px}.starts b{display:block}
+.find{width:100%;margin-bottom:8px}
+input:not([type=checkbox]),select{width:100%;min-height:44px;border:1px solid var(--dim);border-radius:6px;background:var(--card);padding:8px 12px;font-size:16px}
+dialog{border:0;border-radius:10px;background:var(--card);color:var(--ink);padding:0;width:min(520px,calc(100vw - 24px));max-height:calc(100dvh - 24px);overflow:auto}
+dialog::backdrop{background:#000a}
+form{padding:20px;display:grid;gap:14px}
+label{display:grid;gap:4px;font-weight:600;font-size:15px}label small{font-weight:400;color:var(--dim)}
+.chk{display:flex;gap:10px;align-items:center;font-weight:400;min-height:44px}.chk input{width:24px;height:24px;accent-color:var(--ink);flex:none}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--bg);border-radius:8px;padding:4px}
+.seg button[aria-pressed=true]{background:var(--card);font-weight:600}
+.acts{display:flex;gap:10px;flex-wrap:wrap}.acts .pri{flex:1}
+#err,#status{color:var(--red);font-weight:600}
+#status{margin-bottom:12px}
+#toast{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);background:var(--btn);color:var(--btnink);border-radius:8px;padding:6px 8px 6px 18px;display:flex;align-items:center;gap:8px;width:max-content;max-width:calc(100vw - 24px);z-index:5}
+#toast button{font-weight:600;text-decoration:underline}
+@media(min-width:860px){.top{grid-template-columns:minmax(0,2fr) minmax(0,3fr)}.half{grid-template-columns:repeat(2,minmax(0,1fr))}.starts{grid-template-columns:repeat(3,1fr)}.read{justify-content:space-between}}
+@media(max-width:480px){nav{gap:0;justify-content:space-between}nav a{padding:10px 7px;font-size:14px}.two{grid-template-columns:minmax(0,1fr)}.card,.read{padding:16px 14px}}
+#login{max-width:440px;margin:4vh auto 0;padding:0}#login .acts button{text-decoration:underline;padding-inline:0;margin-right:14px}
+</style></head><body>
+<header><div class="wrap"><h1>Mit budget</h1><div class="acts" id="tools" hidden><button id="out">Log ud</button><button class="pri" id="add">Tilføj</button></div></div></header>
+<div class="wrap" id="navw" hidden><nav aria-label="Sider">
+<a href="#overblik">Overblik</a><a href="#betalinger">Betalinger</a><a href="#indtaegter">Indtægter</a><a href="#udgifter">Udgifter</a><a href="#gaeld">Gæld</a></nav></div>
+<main class="wrap"><p id="status" role="status" hidden></p>
+<input class="find" id="find" type="search" placeholder="Søg i alle poster" aria-label="Søg i alle poster" hidden>
+<section class="card" id="login" hidden><form id="lf" novalidate><h2 id="lt">Log ind</h2>
+<label id="wmail">E-mail<input id="mail" type="email" autocomplete="username"></label>
+<label id="wpass"><span id="lpass">Adgangskode</span><input id="pass" type="password" autocomplete="current-password"></label>
+<label class="chk" id="wkeep"><input type="checkbox" id="keep">Husk mig på denne enhed</label>
+<p id="lmsg" role="alert" hidden></p>
+<button class="pri" id="go">Log ind</button>
+<div class="acts"><button type="button" id="mk">Opret konto</button><button type="button" id="fg">Glemt adgangskode?</button></div></form></section>
+<div id="view"><div class="card">Henter dit budget …</div></div></main>
+<dialog id="dlg" aria-labelledby="dt"><form id="f" novalidate>
+<h2 id="dt">Tilføj</h2>
+<div class="seg" id="seg"><button type="button" data-kind="income">Indtægt</button><button type="button" data-kind="expense">Udgift</button><button type="button" data-kind="debt">Gæld</button></div>
+<label><span id="lname">Navn</span><input id="name" maxlength="80" autocomplete="off"></label>
+<label id="wbal">Hvor meget skylder du nu?<input id="bal" inputmode="decimal" autocomplete="off" placeholder="0,00"><small>Renter lægges ikke til automatisk. Ret beløbet, når du får en ny opgørelse.</small></label>
+<label id="wfreq"><span id="lfreq">Hvor tit?</span><select id="freq"></select></label>
+<div class="two" id="wtwo"><label id="wamt"><span id="lamt">Beløb</span><input id="amt" inputmode="decimal" autocomplete="off" placeholder="0,00"></label>
+<label id="wdate"><span id="ldate">Dato</span><input id="date" type="date"></label></div>
+<label id="wend">Stopper (valgfrit)<input id="end" type="date"><small>Skifter beløbet? Sæt en slutdato her, og opret en ny post med det nye beløb.</small></label>
+<label id="wcat">Kategori<select id="cat"></select></label>
+<label class="chk" id="wauto"><input type="checkbox" id="auto">Betales automatisk, fx via Betalingsservice</label>
+<label class="chk" id="wpaid"><input type="checkbox" id="paid">Er betalt</label>
+<p id="err" role="alert" hidden></p>
+<div class="acts"><button class="pri" id="save">Gem</button><button type="button" class="sec" id="cancel">Annuller</button><button type="button" class="late" id="del">Slet</button></div>
+</form></dialog>
+<dialog id="pay" aria-labelledby="pt"><form id="pf" novalidate><h2 id="pt">Registrér betaling</h2>
+<div class="two"><label>Beløb<input id="pamt" inputmode="decimal" autocomplete="off" placeholder="0,00"></label><label>Dato<input id="pdate" type="date"></label></div>
+<p id="perr" class="late" role="alert" hidden></p><div class="acts"><button class="pri">Gem betaling</button><button type="button" class="sec" id="pcancel">Annuller</button></div></form></dialog>
+<div id="toast" role="status" hidden><span></span><button>Fortryd</button></div>
+<script src="supabase-2.119.2.js"></script><script src="config.js"></script>
+<script>
+{
+const $=i=>document.getElementById(i),view=$('view');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const FREQ={once:'Én gang',w:'Hver uge',f:'Hver 14. dag',m:'Hver måned',k:'Hvert kvartal',h:'Hvert halve år',y:'Hvert år'};
+const MON={m:1,k:3,h:6,y:12},DAY={w:7,f:14};
+const CATS=['Bolig','El, vand og varme','Mad','Transport','Forsikring','Telefon og internet','Abonnementer','Børn','Tøj','Sundhed','Fritid','Opsparing','Andet'];
+// ---------- datoer og beløb
+const p2=n=>String(n).padStart(2,'0'),ymd=d=>d.getFullYear()+'-'+p2(d.getMonth()+1)+'-'+p2(d.getDate());
+const today=()=>ymd(new Date()),toD=s=>{const[a,b,c]=s.split('-').map(Number);return new Date(a,b-1,c)};
+const addDays=(s,n)=>{const d=toD(s);d.setDate(d.getDate()+n);return ymd(d)};
+const addMon=(s,n)=>{const[a,b,c]=s.split('-').map(Number),t=a*12+b-1+n,y=Math.floor(t/12),m=t%12;return y+'-'+p2(m+1)+'-'+p2(Math.min(c,new Date(y,m+1,0).getDate()))};
+const fmtD=s=>toD(s).toLocaleDateString('da-DK',s.slice(0,4)===today().slice(0,4)?{day:'numeric',month:'short'}:{day:'numeric',month:'short',year:'numeric'});
+const mName=(m,o={month:'long',year:'numeric'})=>toD(m+'-01').toLocaleDateString('da-DK',o);
+const r2=n=>Math.round(n*100)/100;
+const num=n=>{n=r2(n)||0;return n.toLocaleString('da-DK',Number.isInteger(n)?{}:{minimumFractionDigits:2})},kr=n=>num(n)+' kr.';
+const parse=s=>{s=s.replace(/\s|kr\.?/gi,'');if(s.includes(','))s=s.replace(/\./g,'').replace(',','.');else if(/^\d{1,3}(\.\d{3})+$/.test(s))s=s.replace(/\./g,'');return /^\d+(\.\d+)?$/.test(s)?r2(+s):NaN};
+const inp=n=>n==null||n===''?'':String(n).replace('.',',');
+// ---------- beregning
+const occ=(it,to)=>{const o=[];if(!it.date)return o;const lim=it.end&&it.end<to?it.end:to;
+ if(it.freq==='once'){if(it.date<=to)o.push({date:it.date,key:'once'});return o}
+ for(let i=0;i<4000;i++){const d=MON[it.freq]?addMon(it.date,i*MON[it.freq]):DAY[it.freq]?addDays(it.date,i*DAY[it.freq]):null;if(!d||d>lim)break;o.push({date:d,key:MON[it.freq]?d.slice(0,7):d})}return o};
+// Alle forekomster af en post til og med datoen `to`, med betalt-status. For gæld også aktuel restgæld.
+const calc=(it,to)=>{const t=today(),paid=it.paid||{},since=it.created||'0000',out=[];
+ if(it.kind==='income')return{list:occ(it,to).map(o=>({...o,it,a:it.amount,ok:true}))};
+ let left=0,cur=0;const debt=it.kind==='debt';
+ if(debt){left=cur=r2(it.base-Object.values(paid).reduce((s,p)=>s+(p?p.a:0),0));
+  for(const[k,p]of Object.entries(paid))if(p&&k[0]==='x')out.push({date:p.d,key:k,it,a:p.a,ok:true,tick:true,extra:true})}
+ for(const o of occ(it,to)){const p=paid[o.key],old=it.freq!=='once'&&o.date<since,auto=!!it.auto&&o.date<=t;let a=it.amount;
+  if(p)a=p.a;else if(debt&&!old){a=r2(Math.min(a,Math.max(0,left)));left=r2(left-a);if(!a)continue;if(auto)cur=r2(cur-a)}
+  out.push({...o,it,a,ok:!!p||old||auto,tick:!!p,late:!p&&!old&&!auto&&o.date<t})}
+ return{list:out,cur:Math.max(0,cur)}};
+// ---------- tilstand
+let items=[],ready=false,col=null,uid=null,month=today().slice(0,7),seen=today(),q='',undo=null,edit=null,kind='expense',touched=false,payId=null;
+const V=['overblik','betalinger','indtaegter','udgifter','gaeld'],cur=()=>V.includes(location.hash.slice(1))?location.hash.slice(1):V[0];
+const byDate=(a,b)=>a.date<b.date?-1:a.date>b.date?1:a.it.name.localeCompare(b.it.name,'da');
+const sum=l=>r2(l.reduce((s,o)=>s+o.a,0));
+const monthNav=()=>`<div class="month"><button id="prev" data-m="-1" aria-label="Forrige måned">‹</button><b>${mName(month)}</b><button id="next" data-m="1" aria-label="Næste måned">›</button></div>`;
+const when=o=>{const n=Math.round((toD(o.date)-toD(today()))/864e5);return o.late?`Forfaldt ${fmtD(o.date)}`:n===0?'I dag':n===1?'I morgen':fmtD(o.date)};
+const payRow=o=>`<li class="${o.ok?'done':''}"><label class="tick"><input type="checkbox" id="t-${esc(o.it.id)}-${esc(o.key)}" data-tick="${esc(o.it.id)}" data-key="${esc(o.key)}" ${o.ok?'checked':''} ${o.ok&&!o.tick?'disabled':''} aria-label="${esc(o.it.name)} betalt"></label><button class="item" data-edit="${esc(o.it.id)}"><span class="n">${esc(o.it.name)}<small class="${o.late?'late':''}">${when(o)}${o.extra?', ekstra afdrag':o.it.kind==='debt'?', afdrag':''}${o.it.auto?', automatisk':''}</small></span><span class="amt">${kr(o.a)}</span></button></li>`;
+const itemRow=(it,a,sub)=>`<li><button class="item" data-edit="${esc(it.id)}"><span class="n">${esc(it.name)}<small>${sub}</small></span><span class="amt">${kr(a)}</span></button></li>`;
+const list=(rows,empty)=>rows.length?`<ul>${rows.join('')}</ul>`:`<p class="dim">${empty}</p>`;
+const bar=(l,a,max)=>`<div><div class="row2"><span>${esc(l)}</span><span class="amt">${kr(a)}</span></div><div class="bar"><i style="width:${max?Math.min(100,a/max*100):0}%"></i></div></div>`;
+const card=(h,b,btn='')=>`<section class="card"><div class="head"><h2>${h}</h2>${btn}</div>${b}</section>`;
+const addBtn=(k,t)=>`<button class="sec" id="add-${k}" data-add="${k}">${t}</button>`;
+const freqTxt=it=>it.freq==='once'?fmtD(it.date):FREQ[it.freq]+(it.end?` til ${fmtD(it.end)}`:'');
+const totals=(L,m)=>{const x=L.filter(o=>o.date.slice(0,7)===m),s=k=>sum(x.filter(o=>o.it.kind===k)),i=s('income'),e=s('expense'),d=s('debt');return{x,i,e,d,left:r2(i-e-d)}};
+const draw=()=>{
+ const v=cur(),t=today(),now=t.slice(0,7);
+ document.querySelectorAll('nav a').forEach(a=>a.hash.slice(1)===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));
+ $('find').hidden=!ready||!items.length||!['indtaegter','udgifter'].includes(v);
+ if(!ready)return;
+ const act=document.activeElement?.id,far=[addMon(now+'-01',7),addMon(month+'-01',1),addDays(t,91)].sort().pop();
+ const C=new Map(items.map(i=>[i.id,calc(i,far)])),L=[...C.values()].flatMap(c=>c.list).sort(byDate);
+ const due=L.filter(o=>!o.ok),T=totals(L,month),debts=items.filter(i=>i.kind==='debt'),owe=r2(debts.reduce((s,i)=>s+C.get(i.id).cur,0));
+ let h='';
+ if(!items.length&&v==='overblik')h=`<section class="card"><h2>Hvad har du at gøre godt med?</h2><p style="margin-top:8px">Tilføj din løn og dine faste udgifter, så regner siden ud, hvad der er tilbage hver måned.</p><div class="starts">${[['income','Indtægt','Løn, SU, børnepenge'],['expense','Udgift eller regning','Husleje, forsikring, indkøb'],['debt','Gæld','Lån, kredit, penge du skylder nogen']].map(([k,a,b])=>`<button id="s-${k}" data-add="${k}"><b>${a}</b><span class="dim">${b}</span></button>`).join('')}</div></section>`;
+ else if(v==='overblik'){
+  const mx=Math.max(T.i,T.e,T.d),open=due.filter(o=>o.date.slice(0,7)===month||(month===now&&o.late)),soon=due.filter(o=>o.date<=addDays(t,30));
+  const six=[0,1,2,3,4,5].map(i=>{const m=addMon(now+'-01',i).slice(0,7);return[m,totals(L,m).left]}),sm=Math.max(1,...six.map(x=>Math.abs(x[1])));
+  const cats={};T.x.filter(o=>o.it.kind==='expense').forEach(o=>cats[o.it.cat||'Andet']=(cats[o.it.cat||'Andet']||0)+o.a);
+  const ce=Object.entries(cats).sort((a,b)=>b[1]-a[1]);
+  h=`<div class="grid"><div class="grid top"><section class="read">${monthNav()}<div><p>${T.left<0?'Du mangler':'Tilbage, når alt er betalt'}</p><p class="big ${T.left<0?'neg':''}">${kr(Math.abs(T.left))}</p></div><div class="stack">${bar('Indtægter',T.i,mx)}${bar('Udgifter',T.e,mx)}${bar('Afdrag på gæld',T.d,mx)}</div><p class="note">${open.length?`Mangler at blive betalt: ${kr(sum(open))}`:'Alt i måneden er betalt.'}</p></section>
+  ${card('Skal betales inden for 30 dage',list(soon.slice(0,6).map(payRow),'Der er ingen betalinger på vej.')+(soon.length>6?`<p style="padding-top:12px"><a href="#betalinger" style="color:inherit">Se alle ${soon.length} betalinger</a></p>`:''),addBtn('due','Ny betaling'))}</div>
+  ${card('Tilbage de næste seks måneder',`<div class="six">${six.map(([m,a])=>`<button id="m-${m}" data-month="${m}" aria-pressed="${m===month}"><span>${mName(m,{month:'short'})}</span><span class="col ${a<0?'neg':''}"><i style="height:${Math.abs(a)/sm*100}%"></i></span><span class="${a<0?'neg':''}">${num(Math.round(a))}</span></button>`).join('')}</div>`)}
+  <div class="grid half">${card(`Udgifter i ${mName(month,{month:'long'})}`,ce.length?`<div class="stack">${ce.map(([c,a])=>bar(c,a,ce[0][1])).join('')}</div>`:'<p class="dim">Ingen udgifter i denne måned.</p>')}
+  ${card('Du skylder i alt',`<p class="big" style="font-size:40px;margin-bottom:12px">${kr(owe)}</p>`+(debts.length?`<div class="stack">${debts.map(i=>bar(i.name,C.get(i.id).cur,Math.max(...debts.map(d=>C.get(d.id).cur)))).join('')}</div>`:'<p class="dim">Ingen gæld tilføjet.</p>'))}</div></div>`}
+ else if(v==='betalinger'){
+  const late=due.filter(o=>o.late),next=due.filter(o=>!o.late&&o.date<=addDays(t,90)),ms=[...new Set(next.map(o=>o.date.slice(0,7)))],done=L.filter(o=>o.ok&&o.it.kind!=='income'&&o.date.slice(0,7)===now);
+  h=`<div class="grid">${late.length?card(`Forfaldne, ${kr(sum(late))}`,list(late.map(payRow))):''}${ms.map((m,i)=>{const x=next.filter(o=>o.date.slice(0,7)===m);return card(`${mName(m)[0].toUpperCase()+mName(m).slice(1)}, ${kr(sum(x))}`,list(x.map(payRow)),i?'':addBtn('due','Ny betaling'))}).join('')||card('Kommende betalinger','<p class="dim">Der er ingen betalinger de næste 90 dage.</p>',addBtn('due','Ny betaling'))}${done.length?card(`Betalt i ${mName(now,{month:'long'})}, ${kr(sum(done))}`,list(done.map(payRow))):''}</div>`}
+ else if(v==='gaeld')h=`<div class="grid"><section class="read"><div><p>Du skylder i alt</p><p class="big">${kr(owe)}</p></div></section><div class="grid half">${debts.map(i=>{const c=C.get(i.id),n=c.list.find(o=>!o.ok),pc=i.base?Math.min(100,(i.base-c.cur)/i.base*100):0,ex=c.list.filter(o=>o.extra);return card(esc(i.name),`<p class="big" style="font-size:36px">${kr(c.cur)}</p><p class="dim" style="margin-top:6px">${c.cur?n?`Næste afdrag ${kr(n.a)}, ${fmtD(n.date)}`:'Ingen plan for afdrag':'Betalt ud'}</p><div class="bar" style="margin-block:12px 4px"><i style="width:${pc}%"></i></div><p class="dim">${Math.floor(pc)} % betalt af ${kr(i.base)}</p>${ex.length?`<ul>${ex.map(payRow).join('')}</ul>`:''}<div class="acts" style="margin-top:14px">${c.cur?`<button class="sec" id="p-${esc(i.id)}" data-pay="${esc(i.id)}">Registrér betaling</button>`:''}<button class="sec" id="e-${esc(i.id)}" data-edit="${esc(i.id)}">Ret</button></div>`)}).join('')||card('Ingen gæld','<p class="dim">Skylder du penge til en bank eller en ven, kan du følge det her.</p>',addBtn('debt','Tilføj gæld'))}</div></div>`;
+ else{const k=v==='udgifter'?'expense':'income',mine=items.filter(i=>i.kind===k),sub=i=>(k==='expense'?esc(i.cat||'Andet')+', ':'')+esc(freqTxt(i));
+  const word=k==='expense'?'udgifter':'indtægter',add=addBtn(k,k==='expense'?'Tilføj udgift':'Tilføj indtægt');
+  if(q){const f=mine.filter(i=>(i.name+' '+(i.cat||'')).toLowerCase().includes(q));h=card(`${f.length} fundet`,list(f.sort((a,b)=>a.date<b.date?1:-1).map(i=>itemRow(i,i.amount,sub(i))),'Ingen poster passer til søgningen.'))}
+  else{const x=T.x.filter(o=>o.it.kind===k),ids=new Set(x.map(o=>o.it.id)),rest=mine.filter(i=>i.freq!=='once'&&!ids.has(i.id));
+   h=`<div class="grid"><section class="read">${monthNav()}<div><p>${k==='expense'?'Udgifter':'Indtægter'} i alt</p><p class="big">${kr(sum(x))}</p></div></section>${card('I denne måned',list(x.map(o=>itemRow(o.it,o.a,(k==='expense'?esc(o.it.cat||'Andet')+', ':'')+fmtD(o.date)+(o.it.freq==='once'?'':', '+FREQ[o.it.freq].toLowerCase()))),`Ingen ${word} i denne måned.`),add)}${rest.length?card(`Faste ${word} i andre måneder`,list(rest.map(i=>itemRow(i,i.amount,sub(i))))):''}</div>`}}
+ view.innerHTML=h;if(act&&act!==document.activeElement?.id)$(act)?.focus({preventScroll:true})};
+// ---------- gem
+const msg=e=>e?.code==='quota_exceeded'?'Der er ikke plads til mere. Slet nogle gamle poster.':e?.code==='invalid_argument'?'Du har ikke adgang til at gemme her.':'Det blev ikke gemt. Tjek din forbindelse, og prøv igen.';
+let chain=Promise.resolve();
+const write=fn=>{const p=chain.then(()=>{if(!col)throw{code:'unavailable'};return fn(col)});chain=p.catch(()=>{});return p};
+let tt;const toast=(s,u)=>{undo=u||null;$('toast').firstElementChild.textContent=s;$('toast').lastElementChild.hidden=!u;$('toast').hidden=false;clearTimeout(tt);tt=setTimeout(()=>$('toast').hidden=true,7000)};
+$('toast').lastElementChild.onclick=()=>{$('toast').hidden=true;const u=undo;undo=null;if(u)write(u).catch(e=>toast(msg(e)))};
+const body=it=>{const{id,...b}=it;return JSON.parse(JSON.stringify(b))};
+const tick=(id,key,on)=>{const it=items.find(i=>i.id===id);if(!it)return;const old=it.paid?.[key]||null,o=calc(it,addDays(today(),800)).list.find(x=>x.key===key);
+ const set=v=>c=>c.doc(id).update({paid:{[key]:v}});
+ write(set(on?{a:o?o.a:it.amount,d:today()}:null)).then(()=>toast(on?`${it.name} er betalt`:`${it.name} er ikke længere markeret som betalt`,set(old)),e=>{toast(msg(e));draw()})};
+// ---------- formular
+const shape=()=>{const d=kind==='debt',f=$('freq').value,none=f==='none',once=f==='once';
+ document.querySelectorAll('#seg button').forEach(b=>b.setAttribute('aria-pressed',b.dataset.kind===kind));
+ $('lname').textContent=d?'Hvem eller hvad skylder du til?':'Navn';$('lfreq').textContent=d?'Hvordan betaler du af?':'Hvor tit?';
+ $('lamt').textContent=d?'Afdrag':'Beløb';$('ldate').textContent=once?'Dato':'Første gang';
+ $('wbal').hidden=!d;$('wtwo').hidden=none;$('wend').hidden=once||none||d;$('wcat').hidden=kind!=='expense';
+ $('wauto').hidden=kind==='income'||none;$('wpaid').hidden=!(kind==='expense'&&once);
+ if(!touched)$('paid').checked=$('date').value<=today()};
+const opts=()=>{const v=$('freq').value;$('freq').innerHTML=(kind==='debt'?'<option value="none">Ingen fast plan</option>':'')+Object.entries(FREQ).map(([k,t])=>`<option value="${k}">${t}</option>`).join('');$('freq').value=v;if(!$('freq').value)$('freq').value='m'};
+$('cat').innerHTML=CATS.map(c=>`<option>${c}</option>`).join('');
+const openForm=(k,it)=>{const due=k==='due';if(due)k='expense';edit=it?.id||null;kind=it?.kind||k||'expense';touched=!!it||due;opts();$('err').hidden=true;$('save').disabled=false;
+ $('dt').textContent=it?'Ret':'Tilføj';$('seg').hidden=!!it;$('del').hidden=!it;
+ $('name').value=it?.name||'';$('amt').value=inp(it?.amount||'');$('bal').value=it?.kind==='debt'?inp(calc(it,today()).cur):'';
+ $('freq').value=it?.freq||(kind==='expense'?'once':'m');$('date').value=it?.date||today();$('end').value=it?.end||'';$('cat').value=CATS.includes(it?.cat)?it.cat:it?'Andet':'Bolig';
+ $('auto').checked=!!it?.auto;$('paid').checked=!!it?.paid?.once;shape();if(!$('dlg').open)$('dlg').showModal();$('name').focus()};
+$('seg').onclick=e=>{const k=e.target.dataset.kind;if(k){kind=k;opts();shape()}};
+$('freq').onchange=$('date').onchange=shape;$('paid').onchange=()=>touched=true;
+$('cancel').onclick=()=>$('dlg').close();$('add').onclick=()=>openForm({indtaegter:'income',gaeld:'debt'}[cur()]||'expense');
+$('f').onsubmit=async e=>{e.preventDefault();const fail=(id,s)=>{$('err').textContent=s;$('err').hidden=false;$(id).focus()};
+ const old=items.find(i=>i.id===edit),name=$('name').value.trim(),freq=$('freq').value,none=freq==='none',d=kind==='debt';
+ if(edit&&!old)return fail('name','Posten er slettet på en anden enhed.');
+ const amount=none?0:parse($('amt').value),bal=d?parse($('bal').value):0,date=$('date').value,end=$('end').value;
+ if(!name)return fail('name','Skriv et navn.');
+ if(d&&!(bal>0||(old&&bal===0)))return fail('bal','Skriv, hvor meget du skylder, fx 12.500.');
+ if(!none&&!(amount>0))return fail('amt','Skriv et beløb, fx 1.250,50.');
+ if(!none&&!date)return fail('date','Vælg en dato.');
+ const it={kind,name,amount,freq,created:old?.created||today(),paid:{...(old?.paid||{})}};
+ if(!none)it.date=date;
+ if(kind==='expense')it.cat=$('cat').value;
+ if(kind!=='income'&&!none)it.auto=$('auto').checked;
+ if(!d&&freq!=='once'&&end){if(end<date)return fail('end','Slutdatoen skal ligge efter første gang.');it.end=end}
+ if(kind==='expense'&&freq==='once')it.paid.once=$('paid').checked?{a:amount,d:it.paid.once?.d||today()}:null;
+ if(d){it.base=1e12;it.base=r2(bal+1e12-calc(it,today()).cur)}
+ $('save').disabled=true;
+ try{await write(c=>(edit?c.doc(edit):c.doc()).set(it));$('dlg').close();
+  toast(old?'Ændringen er gemt':`${name} er tilføjet`,old?c=>c.doc(old.id).set(body(old)):null)}catch(x){fail('save',msg(x))}
+ $('save').disabled=false};
+$('del').onclick=()=>{const old=items.find(i=>i.id===edit);if(!old)return $('dlg').close();write(c=>c.doc(old.id).delete()).then(()=>{$('dlg').close();toast(`${old.name} er slettet`,c=>c.doc(old.id).set(body(old)))},x=>{$('err').textContent=msg(x);$('err').hidden=false})};
+$('pcancel').onclick=()=>$('pay').close();
+$('pf').onsubmit=e=>{e.preventDefault();const it=items.find(i=>i.id===payId),a=parse($('pamt').value),d=$('pdate').value,bad=s=>{$('perr').textContent=s;$('perr').hidden=false};if(!it)return $('pay').close();
+ const c=calc(it,today()).cur;if(!(a>0))return bad('Skriv et beløb.');if(a>c)return bad(`Du skylder kun ${kr(c)}`);if(!d||d>today())return bad('Vælg en dato, der ikke ligger i fremtiden.');
+ const key='x'+Date.now();write(c=>c.doc(it.id).update({paid:{[key]:{a,d}}})).then(()=>{$('pay').close();toast('Betalingen er gemt',c=>c.doc(it.id).update({paid:{[key]:null}}))},x=>bad(msg(x)))};
+view.onclick=e=>{const b=e.target.closest('button');if(!b)return;const s=b.dataset;
+ if(s.m){month=addMon(month+'-01',+s.m).slice(0,7);draw()}else if(s.month){month=s.month;draw()}else if(s.add)openForm(s.add);
+ else if(s.edit){const it=items.find(i=>i.id===s.edit);if(it)openForm(it.kind,it)}
+ else if(s.pay){payId=s.pay;$('pamt').value='';$('pdate').value=today();$('perr').hidden=true;$('pay').showModal();$('pamt').focus()}};
+view.onchange=e=>{const s=e.target.dataset;if(s.tick)tick(s.tick,s.key,e.target.checked)};
+$('find').oninput=e=>{q=e.target.value.trim().toLowerCase();draw()};
+addEventListener('hashchange',()=>{q='';$('find').value='';draw();scrollTo(0,0)});
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&today()!==seen){if(month===seen.slice(0,7))month=today().slice(0,7);seen=today();draw()}});
+// ---------- data
+const status=s=>{$('status').textContent=s||'';$('status').hidden=!s};
+// Uden "Husk mig" ligger login kun i denne fane og forsvinder, når den lukkes.
+const mem={},safe=(f,d)=>{try{return f()}catch{return d}};
+const store={getItem:k=>safe(()=>sessionStorage.getItem(k)??localStorage.getItem(k),null)??mem[k]??null,
+ setItem:(k,v)=>{mem[k]=v;safe(()=>{const l=localStorage.getItem('budget-husk')==='1';(l?localStorage:sessionStorage).setItem(k,v);(l?sessionStorage:localStorage).removeItem(k)})},
+ removeItem:k=>{delete mem[k];safe(()=>{sessionStorage.removeItem(k);localStorage.removeItem(k)})}};
+const cfg=window.BUDGET||{},sb=cfg.url&&cfg.key?supabase.createClient(cfg.url,cfg.key,{auth:{storage:store,storageKey:'budget-login',flowType:'implicit'}}):null;
+const here=location.origin+location.pathname,T=()=>sb.from('budget_items'),ok=({data,error})=>{if(error)throw{code:error.code==='42501'?'invalid_argument':'unavailable'};return data};
+let loadNo=0;
+const load=async()=>{const u=uid,n=++loadNo,all=[];
+ for(let f=0;;f+=1000){const d=ok(await T().select('id,data').order('id').range(f,f+999));all.push(...d);if(d.length<1000)break}
+ if(u!==uid||n!==loadNo)return;items=all.map(x=>({...x.data,id:x.id})).filter(i=>i.kind&&i.name);ready=true;status('');draw()};
+const reload=()=>load().catch(()=>status('Dine tal kunne ikke hentes. Tjek din forbindelse, og genindlæs siden.'));
+const merge=(a,b)=>{const o={...a};for(const k in b)o[k]=b[k]&&typeof b[k]==='object'&&!Array.isArray(b[k])?merge(o[k]||{},b[k]):b[k];return o};
+const table={doc:(id=crypto.randomUUID())=>{const put=async d=>{ok(await T().upsert({user_id:uid,id,data:d,updated_at:new Date().toISOString()}));await reload()};
+ return{set:put,update:async p=>{const row=ok(await T().select('data').eq('id',id).maybeSingle());if(!row)throw{code:'unavailable'};await put(merge(row.data,p))},
+ delete:async()=>{ok(await T().delete().eq('id',id));await reload()}}}};
+// ---------- login
+let mode='in';
+const say=(s,bad)=>{$('lmsg').textContent=s||'';$('lmsg').hidden=!s;$('lmsg').className=bad?'late':''};
+const LT={in:['Log ind','Log ind','Opret konto'],up:['Opret konto','Opret konto','Jeg har en konto'],fg:['Glemt adgangskode','Send link','Tilbage til log ind'],nw:['Vælg ny adgangskode','Gem adgangskode','']};
+const setMode=m=>{mode=m;[$('lt').textContent,$('go').textContent,$('mk').textContent]=LT[m];$('wmail').hidden=m==='nw';$('wpass').hidden=m==='fg';$('wkeep').hidden=m!=='in';$('mk').hidden=m==='nw';$('fg').hidden=m!=='in';$('lpass').textContent=m==='in'?'Adgangskode':'Ny adgangskode, mindst 12 tegn';$('pass').autocomplete=m==='in'?'current-password':'new-password';$('pass').value='';say()};
+const show=u=>{const on=!!u&&mode!=='nw';$('login').hidden=on;$('tools').hidden=$('navw').hidden=!on;view.hidden=!on;
+ if(on){if(uid===u.id&&col)return;uid=u.id;col=table;reload()}
+ else{uid=null;col=null;items=[];ready=false;undo=null;$('toast').hidden=true;$('find').hidden=true;view.innerHTML='<div class="card">Henter dit budget …</div>';for(const d of['dlg','pay'])if($(d).open)$(d).close();status('')}};
+const ERR={invalid_credentials:'E-mail eller adgangskode er forkert.',email_not_confirmed:'Bekræft din e-mail først. Tjek din indbakke.',signup_disabled:'Der er lukket for nye konti.',user_already_exists:'Der findes allerede en konto med den e-mail.',weak_password:'Vælg en stærkere adgangskode.',same_password:'Vælg en anden adgangskode end den gamle.',over_email_send_rate_limit:'Der er sendt for mange mails. Prøv igen om en time.',over_request_rate_limit:'For mange forsøg. Vent lidt, og prøv igen.'};
+$('mk').onclick=()=>setMode(mode==='in'?'up':'in');$('fg').onclick=()=>setMode('fg');
+$('lf').onsubmit=async e=>{e.preventDefault();const email=$('mail').value.trim(),password=$('pass').value;
+ if(mode!=='nw'&&!/^\S+@\S+\.\S+$/.test(email))return say('Skriv din e-mail.',1);
+ if(mode==='in'&&!password)return say('Skriv din adgangskode.',1);
+ if((mode==='up'||mode==='nw')&&password.length<12)return say('Adgangskoden skal være på mindst 12 tegn.',1);
+ $('go').disabled=true;say();let x;
+ try{
+  if(mode==='in'){safe(()=>localStorage.setItem('budget-husk',$('keep').checked?'1':'0'));x=await sb.auth.signInWithPassword({email,password})}
+  else if(mode==='up'){x=await sb.auth.signUp({email,password,options:{emailRedirectTo:here}});if(!x.error&&!x.data.session){setMode('in');say('Tjek din indbakke, og tryk på linket for at bekræfte din konto.')}}
+  else if(mode==='fg'){x=await sb.auth.resetPasswordForEmail(email,{redirectTo:here});if(!x.error)say('Findes kontoen, har du fået en mail med et link.')}
+  else{x=await sb.auth.updateUser({password});if(!x.error){setMode('in');show(x.data.user)}}
+  if(x.error)say(ERR[x.error.code]||'Det lykkedes ikke. Tjek din forbindelse, og prøv igen.',1);else $('pass').value='';
+ }catch{say('Det lykkedes ikke. Tjek din forbindelse, og prøv igen.',1)}
+ $('go').disabled=false};
+$('out').onclick=()=>sb.auth.signOut({scope:'local'}).then(()=>show(null));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&uid&&!$('dlg').open&&!$('pay').open)reload()});
+setMode('in');
+if(!sb){show(null);$('login').hidden=true;status('Siden er ikke koblet til databasen endnu.')}
+else{const bad=/error_code=/.test(location.hash);
+ sb.auth.onAuthStateChange((ev,ses)=>{if(ev==='PASSWORD_RECOVERY')setMode('nw');setTimeout(()=>{show(ses?.user);if(bad&&!ses)say('Linket er udløbet eller allerede brugt. Bed om et nyt.',1)},0)})}
+}
+</script></body></html>
